@@ -1,26 +1,29 @@
 Package: randomname
 Version: 0.1
 Imports:
-  exactextractr,
-  gganimate,
-  gifski,
-  lubridate,
-  magick,
-  sf,
-  terra,
-  tidyr,
-  spacetime,
+  exactextractr (== 0.10.1),
+  gganimate (== 1.0.11),
+  gifski (== 1.32.0-2),
+  lubridate (== 1.9.5),
+  magick (== 2.9.1),
+  sf (== 1.1-3),
+  terra (== 1.9-60),
+  tidyr (== 1.3.2),
+  spacetime (== 1.3-4),
   mesoclim,
   mesoclimAddTrees,
-  tidyr
+  tidyr (== 1.3.2)
 Remotes:
   mesoclim=git::https://github.com/ilyamaclean/mesoclim.git,
   mesoclimAddTrees=git::https://github.com/jrmosedale/mesoclimAddTrees.git
 Comment:
-  Once https://github.com/jrmosedale/mesoclimAddTrees/pull/1 and https://github.com/ilyamaclean/mesoclim/pull/3 are merged, replace https://github.com/timothee-bacri/mesoclimAddTrees.git with https://github.com/jrmosedale/mesoclimAddTrees.git, and https://github.com/timothee-bacri/mesoclim.git with https://github.com/ilyamaclean/mesoclim.git
+  Once https://github.com/jrmosedale/mesoclimAddTrees/pull/1 and https://github.com/ilyamaclean/mesoclim/pull/3 are merged,
+  replace https://github.com/timothee-bacri/mesoclimAddTrees.git with https://github.com/jrmosedale/mesoclimAddTrees.git,
+  and https://github.com/timothee-bacri/mesoclim.git with https://github.com/ilyamaclean/mesoclim.git
 Not_Imports_anymore:
   mesoclim,
   mesoclimAddTrees
 Not_Remotes_anymore:
   mesoclim=git::https://github.com/timothee-bacri/mesoclim.git,
   mesoclimAddTrees=git::https://github.com/timothee-bacri/mesoclimAddTrees.git@dont-depend-on-ilyamaclean-mesoclim
+

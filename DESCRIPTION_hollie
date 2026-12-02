@@ -1,8 +1,9 @@
 Package: randomname
 Version: 0.1
 Imports:
-  dgpsi,
+  dgpsi (== 2.6.0),
   DiceOptim,
-  shiny
+  shiny (== 1.15.0)
 Remotes:
-	DiceOptim=url::https://cran.r-project.org/src/contrib/Archive/DiceOptim/DiceOptim_2.1.1.tar.gz
+  DiceOptim=url::https://cran.r-project.org/src/contrib/Archive/DiceOptim/DiceOptim_2.1.1.tar.gz
+
