@@ -58,6 +58,7 @@ jobs:
           else
             git commit -m "chore: pin R package versions to latest CRAN releases"
             git push origin r-pin-update
+            git push --force-with-lease origin r-pin-update
 
             # Create PR if it doesn't exist, otherwise update it
             if gh pr list --head r-pin-update --base main --json number --jq '.[0].number' | grep -q '^[0-9]'; then
