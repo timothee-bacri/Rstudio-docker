@@ -4,7 +4,7 @@
   "automerge": true,
   "prConcurrentLimit": 10,
   "rollbackPrs": true,
-  "minimumReleaseAge": "3 days",
+  "minimumReleaseAge": "7 days",
   "packageRules": [
     {
       "matchPackageNames": ["ghcr.io/timothee-bacri/rstudio-docker"],
