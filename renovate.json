@@ -1,9 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:base"],
-  "changelog": true,
   "automerge": false,
   "prConcurrentLimit": 10,
+  "rollbackPrs": true,
   "packageRules": [
     {
       "description": "Keep the rocker/rstudio base image version up to date",
