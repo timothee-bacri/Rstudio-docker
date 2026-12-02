@@ -2,9 +2,7 @@ name: Renovate
 
 on:
   schedule:
-    # Weekly run: every Monday at 09:00 UTC
     - cron: "0 9 * * 1"
-  # Allow manual triggers too
   workflow_dispatch:
 
 permissions:
@@ -20,5 +18,4 @@ jobs:
       - name: Run Renovate to open update PRs
         run: renovate --platform=github --token=${{ secrets.GITHUB_TOKEN }}
         env:
-          # Renovate reads RENOVATE_TOKEN; GITHUB_TOKEN has write access to this repo
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
