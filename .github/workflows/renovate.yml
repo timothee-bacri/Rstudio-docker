@@ -16,6 +16,6 @@ jobs:
       image: renovate/renovate:latest
     steps:
       - name: Run Renovate to open update PRs
-        run: renovate --platform=github --repo=${{ github.repository }} --token=${{ secrets.GITHUB_TOKEN }}
+        run: renovate --platform=github ${{ github.repository }} --token=${{ secrets.GITHUB_TOKEN }}
         env:
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
