@@ -49,14 +49,8 @@ jobs:
           # Stash any uncommitted changes from R script
           git stash
 
-          # Checkout existing r-pin-update branch or create it
-          if git rev-parse --verify r-pin-update >/dev/null 2>&1; then
-            git checkout r-pin-update
-          elif git rev-parse --verify origin/r-pin-update >/dev/null 2>&1; then
-            git checkout -b r-pin-update origin/r-pin-update
-          else
-            git checkout -b r-pin-update main
-          fi
+          # Force-create r-pin-update from main (clean starting point)
+          git checkout -B r-pin-update main
 
           # Restore stashed changes
           git stash pop
