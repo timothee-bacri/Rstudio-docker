@@ -29,6 +29,7 @@ jobs:
 
   # Custom R script pins DESCRIPTION_* packages to latest CRAN releases.
   pin-r-packages:
+    needs: renovate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
