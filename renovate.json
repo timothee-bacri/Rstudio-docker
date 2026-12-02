@@ -28,7 +28,7 @@
     },
     {
       "description": "Update GitHub Actions versions up to date",
-      "matchPackagePatterns": ["actions/*"],
+      "matchPackagePatterns": ["*/actions/*"],
       "groupName": "github-actions",
       "labels": ["github-actions"]
     }

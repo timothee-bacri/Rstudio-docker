@@ -26,3 +26,36 @@ jobs:
         env:
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # LOG_LEVEL: debug
+
+  # Custom R script pins DESCRIPTION_* packages to latest CRAN releases.
+  pin-r-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+      - name: Run pin-cran-versions.R
+        run: Rscript .github/scripts/pin-cran-versions.R
+      - name: Commit and open PR if DESCRIPTION files changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b r-pin-update
+
+          git add DESCRIPTION_*
+
+          if git diff --cached --quiet; then
+            echo "No DESCRIPTION changes. Cleaning up."
+            git checkout main
+            git branch -D r-pin-update
+          else
+            git commit -m "chore: pin R package versions to latest CRAN releases"
+            git push origin r-pin-update
+            gh pr create \
+              --title "chore: pin R package versions to latest CRAN releases" \
+              --body "Automated weekly pin of R packages in DESCRIPTION_* files to latest CRAN releases." \
+              --head r-pin-update \
+              --base main
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
