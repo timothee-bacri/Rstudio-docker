@@ -3,6 +3,10 @@ name: Renovate
 on:
   schedule:
     - cron: "0 10 * * *"
+  push:
+    paths:
+      - .github/workflows/renovate.yml
+      - renovate.json
   workflow_dispatch:
 
 permissions:
