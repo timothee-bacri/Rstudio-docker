@@ -4,6 +4,7 @@
   "automerge": false,
   "prConcurrentLimit": 10,
   "rollbackPrs": true,
+  "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "Keep the rocker/rstudio base image version up to date",
@@ -14,13 +15,13 @@
     {
       "description": "Keep the Miniforge installer version up to date",
       "matchPackageNames": ["conda-forge/miniforge"],
-      "groupName": "docker-miniforge"
+      "groupName": "docker-miniforge",
       "labels": ["docker-miniforge"]
     },
     {
       "description": "Update GitHub Actions versions up to date",
       "matchPackagePatterns": ["actions/*"],
-      "groupName": "github-actions"
+      "groupName": "github-actions",
       "labels": ["github-actions"]
     }
   ],
