@@ -40,23 +40,38 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -b r-pin-update
+
+          git checkout main || true
+
+          # Checkout existing r-pin-update branch or create it
+          if git rev-parse --verify r-pin-update >/dev/null 2>&1; then
+            git checkout r-pin-update
+            git pull origin r-pin-update
+          else
+            git checkout -b r-pin-update
+          fi
 
           git add DESCRIPTION_*
 
           if git diff --cached --quiet; then
-            echo "No DESCRIPTION changes. Cleaning up."
-            git checkout main
-            git branch -D r-pin-update
+            echo "No DESCRIPTION changes."
           else
             git commit -m "chore: pin R package versions to latest CRAN releases"
             git push origin r-pin-update
-            gh pr create \
-              --title "Pin R package versions to latest CRAN releases" \
-              --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases." \
-              --head r-pin-update \
-              --label "r-package-updates" \
-              --base main
+
+            # Create PR if it doesn't exist, otherwise update it
+            if gh pr list --head r-pin-update --base main --json number --jq '.[0].number' | grep -q '^[0-9]'; then
+              gh pr edit r-pin-update \
+                --title "Pin R package versions to latest CRAN releases" \
+                --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases."
+            else
+              gh pr create \
+                --title "Pin R package versions to latest CRAN releases" \
+                --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases." \
+                --head r-pin-update \
+                --label "r-package-updates" \
+                --base main
+            fi
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
