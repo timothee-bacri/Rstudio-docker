@@ -1,7 +1,7 @@
 services:
   rstudio:
     # image: timotheebacri/rstudio:latest-amd64
-    image: ghcr.io/timothee-bacri/rstudio-docker
+    image: ghcr.io/timothee-bacri/rstudio-docker@sha256:53efff37e5f94db52076841f91883cb2c23f1949b12c7091f1eadfa94796d770
     container_name: rstudio
     # environment:
       # Default user is rstudio
