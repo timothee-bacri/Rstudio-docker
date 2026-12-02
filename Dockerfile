@@ -1,4 +1,6 @@
-FROM rocker/rstudio:4.6.2
+ARG ROCKER_VERSION=4.6.2
+
+FROM rocker/rstudio:${ROCKER_VERSION}
 
 LABEL org.opencontainers.image.source=https://github.com/timothee-bacri/Rstudio-docker
 
