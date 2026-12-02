@@ -1,11 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:base"],
-  "automerge": false,
+  "automerge": true,
   "prConcurrentLimit": 10,
   "rollbackPrs": true,
   "minimumReleaseAge": "3 days",
   "packageRules": [
+    {
+      "matchPackageNames": ["ghcr.io/timothee-bacri/rstudio-docker"],
+      "matchFiles": ["docker-compose.yml"],
+      "minimumReleaseAge": 0,
+      "groupName": "docker-compose-example",
+      "labels": ["docker-compose-example"],
+      "pinDigests": false
+    },
     {
       "description": "Keep the rocker/rstudio base image version up to date",
       "matchPackageNames": ["rocker/rstudio"],
