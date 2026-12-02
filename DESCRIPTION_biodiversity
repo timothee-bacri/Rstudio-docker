@@ -1,9 +1,12 @@
 Package: randomname
 Version: 0.1
 Imports:
-  xgboost,
-  sf,
-  qs2,
-  fst,
-  Matrix
-Comment: qs is archived (https://cran.r-project.org/src/contrib/Archive/qs/) and i didn't figure out how to install it on R 4.4 or 4.5, so using the replacement qs2 (after reading the qs file and saving it with ws2)
+  xgboost (== 3.2.1.1),
+  sf (== 1.1-3),
+  qs2 (== 0.5.0),
+  fst (== 0.9.8),
+  Matrix (== 1.7-6)
+Comment:
+  qs is archived (https://cran.r-project.org/src/contrib/Archive/qs/) and i didn't figure out how to install it on R 4.4 or 4.5,
+  so using the replacement qs2 (after reading the qs file and saving it with ws2)
+
