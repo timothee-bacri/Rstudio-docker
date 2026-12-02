@@ -9,6 +9,7 @@ on:
       - renovate.json
       - .gitignore
       - '*.Rproj'
+      - .github/workflows/renovate.yml
   pull_request:
     paths-ignore: *paths_ignore
   workflow_dispatch:
