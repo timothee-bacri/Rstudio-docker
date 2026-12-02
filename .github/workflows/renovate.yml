@@ -25,4 +25,4 @@ jobs:
         run: renovate --platform=github ${{ github.repository }} --token=${{ secrets.GITHUB_TOKEN }}
         env:
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LOG_LEVEL: debug
+          # LOG_LEVEL: debug
