@@ -42,19 +42,23 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git checkout main || true
+          git fetch origin
+          git checkout main
+          git pull origin main
+
+          # Stash any uncommitted changes from R script
+          git stash
 
           # Checkout existing r-pin-update branch or create it
           if git rev-parse --verify r-pin-update >/dev/null 2>&1; then
             git checkout r-pin-update
-            git pull origin r-pin-update
+          elif git rev-parse --verify origin/r-pin-update >/dev/null 2>&1; then
+            git checkout -b r-pin-update origin/r-pin-update
           else
-            git checkout -b r-pin-update
+            git checkout -b r-pin-update main
           fi
 
-          # Stash any uncommitted changes from R script, rebase onto main, restore
-          git stash
-          git rebase main
+          # Restore stashed changes
           git stash pop
 
           git add DESCRIPTION_*
