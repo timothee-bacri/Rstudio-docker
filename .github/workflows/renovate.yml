@@ -51,8 +51,10 @@ jobs:
             git checkout -b r-pin-update
           fi
 
-          # Rebase onto main to keep the branch current
-          git rebase main || true
+          # Stash any uncommitted changes from R script, rebase onto main, restore
+          git stash
+          git rebase main
+          git stash pop
 
           git add DESCRIPTION_*
 
@@ -60,7 +62,6 @@ jobs:
             echo "No DESCRIPTION changes."
           else
             git commit -m "chore: pin R package versions to latest CRAN releases"
-            git push origin r-pin-update
             git push --force-with-lease origin r-pin-update
 
             # Create PR if it doesn't exist, otherwise update it
