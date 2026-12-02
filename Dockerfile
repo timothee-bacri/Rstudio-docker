@@ -20,7 +20,7 @@ RUN apt-get update && \
     # To download files
     libcurl4-openssl-dev \
     # For convenience
-    nano man-db curl wget cron finger bind9-dnsutils htop tree && \
+    nano man-db curl wget cron finger bind9-dnsutils htop tree less && \
     apt-get -y upgrade && \
     apt-get -y clean && \
     apt-get -y autoremove --purge && \
