@@ -8,17 +8,20 @@
     {
       "description": "Keep the rocker/rstudio base image version up to date",
       "matchPackageNames": ["rocker/rstudio"],
-      "groupName": "docker-image"
+      "groupName": "docker-from-image",
+      "labels": ["docker-from-image"]
     },
     {
       "description": "Keep the Miniforge installer version up to date",
       "matchPackageNames": ["conda-forge/miniforge"],
       "groupName": "docker-miniforge"
+      "labels": ["docker-miniforge"]
     },
     {
       "description": "Update GitHub Actions versions up to date",
       "matchPackagePatterns": ["actions/*"],
       "groupName": "github-actions"
+      "labels": ["github-actions"]
     }
   ],
   "docker": {
