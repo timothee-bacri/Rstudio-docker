@@ -51,6 +51,9 @@ jobs:
             git checkout -b r-pin-update
           fi
 
+          # Rebase onto main to keep the branch current
+          git rebase main || true
+
           git add DESCRIPTION_*
 
           if git diff --cached --quiet; then
