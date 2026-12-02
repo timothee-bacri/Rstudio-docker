@@ -1,10 +1,11 @@
-ARG ROCKER_VERSION=4.6.2
+ARG ROCKER_VERSION=4.6.1
 
 FROM rocker/rstudio:${ROCKER_VERSION}
 
 LABEL org.opencontainers.image.source=https://github.com/timothee-bacri/Rstudio-docker
 
 ARG MINIFORGE_PATH=/shared/miniforge
+ARG MINIFORGE_VERSION=26.9.4-1
 
 # Set dgpsi path version, BUILD ARG
 # curl -sSL https://raw.githubusercontent.com/mingdeyu/dgpsi-R/refs/heads/master/R/initi_py.R | \
@@ -33,7 +34,7 @@ RUN apt-get update && \
 # But rocker:rstudio only supports amd64 and arm64
 # Miniforge is now the default used by dgpsi (https://github.com/conda-forge/miniforge#unix-like-platforms-macos-linux--wsl)
 RUN mkdir "/shared"
-RUN wget "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh" -O "/tmp/miniforge.sh"
+RUN wget "https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-${MINIFORGE_VERSION}-$(uname)-$(uname -m).sh" -O "/tmp/miniforge.sh"
 RUN bash "/tmp/miniforge.sh" -b -p "${MINIFORGE_PATH}"
 RUN rm -f "/tmp/miniforge.sh"
 # source is only available in bash, not sh. Alternative: `. ${MINIFORGE_PATH}/etc/profile.d/conda.sh`
