@@ -1,31 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:base"],
-  "automerge": true,
-  "prConcurrentLimit": 10,
+  "automerge": false,
+  "prConcurrentLimit": 1,
   "rollbackPrs": true,
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "10 days",
+  "docker": {
+    "pinDigests": true
+  },
   "packageRules": [
-    {
-      "matchPackageNames": ["ghcr.io/timothee-bacri/rstudio-docker"],
-      "matchFiles": ["docker-compose.yml"],
-      "minimumReleaseAge": 0,
-      "groupName": "docker-compose-example",
-      "labels": ["docker-compose-example"],
-      "pinDigests": false
-    },
-    {
-      "description": "Keep the rocker/rstudio base image version up to date",
-      "matchPackageNames": ["rocker/rstudio"],
-      "groupName": "docker-from-image",
-      "labels": ["docker-from-image"]
-    },
-    {
-      "description": "Keep the Miniforge installer version up to date",
-      "matchPackageNames": ["conda-forge/miniforge"],
-      "groupName": "docker-miniforge",
-      "labels": ["docker-miniforge"]
-    },
     {
       "description": "Update GitHub Actions versions up to date",
       "matchPackagePatterns": ["*/actions/*"],
@@ -33,7 +16,24 @@
       "labels": ["github-actions"]
     }
   ],
-  "docker": {
-    "pinDigests": true
-  }
+  "regexManagers": [
+    {
+      "fileMatch": ["Dockerfile$"],
+      "matchStrings": [
+        "ARG MINIFORGE_VERSION=(?<currentValue>[^\\s\"']+)",
+      ],
+      "depNameTemplate": "conda-forge/miniforge",
+      "datasourceTemplate": "github-tags",
+      "digest": false
+    },
+    {
+      "fileMatch": ["Dockerfile$"],
+      "matchStrings": [
+        "ARG ROCKER_VERSION=(?<currentValue>[^\\s\"']+)",
+      ],
+      "depNameTemplate": "rocker/rstudio",
+      "datasourceTemplate": "docker",
+      "digest": true
+    }
+  ]
 }
