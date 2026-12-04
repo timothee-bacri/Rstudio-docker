@@ -7,6 +7,8 @@ on:
     paths:
       - .github/workflows/renovate.yml
       - renovate.json
+    branches:
+      - dev
   workflow_dispatch:
 
 permissions:
@@ -43,14 +45,14 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           git fetch origin
-          git checkout main
-          git pull origin main
+          git checkout ${{ env.TARGET_BRANCH }}
+          git pull origin ${{ env.TARGET_BRANCH }}
 
           # Stash any uncommitted changes from R script
           git stash
 
-          # Force-create r-pin-update from main (clean starting point)
-          git checkout -B r-pin-update main
+          # Force-create r-pin-update from ${{ env.TARGET_BRANCH }} (clean starting point)
+          git checkout -B r-pin-update ${{ env.TARGET_BRANCH }}
 
           # Restore stashed changes
           git stash pop
@@ -64,7 +66,7 @@ jobs:
             git push --force-with-lease origin r-pin-update
 
             # Create PR if it doesn't exist, otherwise update it
-            if gh pr list --head r-pin-update --base main --json number --jq '.[0].number' | grep -q '^[0-9]'; then
+            if gh pr list --head r-pin-update --base ${{ env.TARGET_BRANCH }} --json number --jq '.[0].number' | grep -q '^[0-9]'; then
               gh pr edit r-pin-update \
                 --title "Pin R package versions to latest CRAN releases" \
                 --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases."
@@ -74,8 +76,9 @@ jobs:
                 --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases." \
                 --head r-pin-update \
                 --label "r-package-updates" \
-                --base main
+                --base ${{ env.TARGET_BRANCH }}
             fi
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: main
