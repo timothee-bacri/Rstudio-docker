@@ -3,7 +3,7 @@ Version: 0.1
 Imports:
   dgpsi (== 2.6.0),
   DiceOptim,
-  shiny (== 1.15.0)
+  shiny (== 1.16.0)
 Remotes:
   DiceOptim=url::https://cran.r-project.org/src/contrib/Archive/DiceOptim/DiceOptim_2.1.1.tar.gz
 
