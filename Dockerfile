@@ -44,15 +44,7 @@ COPY DESCRIPTION_* .
 # Packages update once in a while. We (arbitrarily) update them by invalidating the cache monthly by updating DESCRIPTION
 RUN Rscript -e "install.packages('pak')" && \
     # Rscript -e "pak::pkg_install('github::mingdeyu/dgpsi-R')" && \
-    for description_file in DESCRIPTION_*; do \
-        echo "NOW WORKING WITH THE DESCRIPTION FILE WITH NAME $description_file" && \
-        # If description_file=DESCRIPTION, cp will fail
-        [ "$description_file" != "DESCRIPTION" ] && cp "$description_file" DESCRIPTION; \
-        echo "INSTALLING PACKAGES for $description_file" && \
-        Rscript -e "pak::local_install_dev_deps(upgrade = TRUE)"; \
-        echo "DELETING $description_file" && \
-        rm -f DESCRIPTION "$description_file"; \
-    done && \
+    Rscript -e "source('package-versions.R'); pak::pkg_install(package_versions, ask = FALSE)" && \
     rm -rf /tmp/*
 
 # Allow users with user id starting from 500 to login

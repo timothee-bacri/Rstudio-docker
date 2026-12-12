@@ -1,39 +1,135 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base"],
-  "automerge": false,
-  "prConcurrentLimit": 1,
-  "rollbackPrs": true,
-  "minimumReleaseAge": "10 days",
-  "docker": {
-    "pinDigests": true
-  },
-  "packageRules": [
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended'],
+  automerge: false,
+  prConcurrentLimit: 3,
+  // config:recommended -> has a default limit of 2. https://docs.renovatebot.com/configuration-options/#prhourlylimit
+  prHourlyLimit: 10,
+  rollbackPrs: true,
+  minimumReleaseAge: '10 days',
+  baseBranchPatterns: ['renovate-base'],
+  packageRules: [
     {
-      "description": "Update GitHub Actions versions up to date",
-      "matchPackagePatterns": ["*/actions/*"],
-      "groupName": "github-actions",
-      "labels": ["github-actions"]
-    }
-  ],
-  "regexManagers": [
-    {
-      "fileMatch": ["Dockerfile$"],
-      "matchStrings": [
-        "ARG MINIFORGE_VERSION=(?<currentValue>[^\\s\"']+)",
-      ],
-      "depNameTemplate": "conda-forge/miniforge",
-      "datasourceTemplate": "github-tags",
-      "digest": false
+      description: 'Pin GitHub Actions',
+      matchManagers: ['github-actions'],
+      groupName: 'github-actions',
+      labels: ['github-actions'],
     },
     {
-      "fileMatch": ["Dockerfile$"],
-      "matchStrings": [
-        "ARG ROCKER_VERSION=(?<currentValue>[^\\s\"']+)",
+      description: 'Pin Docker image digests',
+      matchDatasources: ['docker'],
+      pinDigests: true,
+    },
+    {
+      description: 'Pin GitHub tag digests',
+      matchDatasources: ['github-tags'],
+      pinDigests: true,
+    },
+    {
+      description: 'Do not pin the Miniforge GitHub tag digest',
+      matchDatasources: ['github-tags'],
+      matchPackageNames: ['conda-forge/miniforge'],
+      pinDigests: false,
+    },
+  ],
+
+  customManagers: [
+    {
+      description: 'Update pinned CRAN package versions',
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)package-versions\\.R$/'],
+      matchStrings: [
+        '#\\s*renovate:\\s*datasource=cran(?:\\s*,\\s*|\\s+)depName=(?<depName>\\S+)\\s*\\n\\s*"[^"@]+@(?<currentValue>[^"]+)"',
       ],
-      "depNameTemplate": "rocker/rstudio",
-      "datasourceTemplate": "docker",
-      "digest": true
-    }
-  ]
+      packageNameTemplate: '{{{depName}}}',
+      datasourceTemplate: 'custom.cran',
+      versioningTemplate: 'regex:^(?<major>\\d+)(?:[.-](?<minor>\\d+))?(?:[.-](?<patch>\\d+))?(?:[.-](?<build>\\d+))?$',
+    },
+    {
+      description: 'Update pinned CRAN Archive package tarballs',
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)package-versions\\.R$/'],
+      matchStrings: [
+        '#\\s*renovate:\\s*datasource=cran_archive(?:\\s*,\\s*|\\s+)depName=(?<depName>\\S+)\\s*\\n\\s*"(?:url::)?(?:https?://[^"]*/)?[^"/]*_(?<currentValue>[^"]+)\\.tar\\.gz"',
+      ],
+      packageNameTemplate: '{{{depName}}}',
+      datasourceTemplate: 'custom.cran_archive',
+      versioningTemplate: 'loose',
+      extractVersionTemplate: '^{{{depName}}}_(?<version>.+)\\.tar\\.gz$',
+    },
+    {
+      description: 'Update pinned Git commit refs',
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)package-versions\\.R$/'],
+      matchStrings: [
+        '#\\s*renovate:\\s*datasource=git-refs(?:\\s*,\\s*|\\s+)depName=(?<depName>[^/\\s]+/[^/\\s]+)\\s*\\n\\s*"git::(?<packageName>https://[^\\s"]+?\\.git)@(?<currentDigest>[0-9a-f]{40})"',
+      ],
+      datasourceTemplate: 'git-refs',
+      packageNameTemplate: '{{{packageName}}}',
+      autoReplaceStringTemplate: '"git::{{{packageName}}}@{{{newDigest}}}"',
+    },
+    {
+      description: 'Update pinned GitHub tag refs and preserve or add their digests',
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)package-versions\\.R$/'],
+      matchStrings: [
+        '#\\s*renovate:\\s*datasource=github-tags(?:\\s*,\\s*|\\s+)depName=(?<depName>[^/\\s]+/[^/\\s]+)\\s*\\n\\s*"(?<currentValue>[^"@]+)(?:@(?<currentDigest>[0-9a-f]{40}))?"',
+      ],
+      datasourceTemplate: 'github-tags',
+      autoReplaceStringTemplate: '"{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}"',
+    },
+    {
+      description: 'Update Miniforge version without digest pinning',
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)Dockerfile$/'],
+      matchStrings: [
+        'ARG\\s+MINIFORGE_VERSION=(?<currentValue>[^\\s"\']+)',
+      ],
+      depNameTemplate: 'conda-forge/miniforge',
+      datasourceTemplate: 'github-releases',
+      versioningTemplate: 'loose',
+      /*
+      versioningTemplate: 'regex',
+      extractVersionTemplate: '^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$',
+      */
+    },
+    {
+      description: 'Update rocker/r-ver version and preserve or add its digest',
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)Dockerfile$/'],
+      matchStrings: [
+        'ARG\\s+R_VERSION=(?<currentValue>[^\\s"@]+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?',
+      ],
+      depNameTemplate: 'rocker/r-ver',
+      datasourceTemplate: 'docker',
+      versioningTemplate: 'docker',
+      autoReplaceStringTemplate: 'ARG R_VERSION={{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}',
+    },
+  ],
+
+  customDatasources: {
+    /*
+    cran: {
+      defaultRegistryUrlTemplate: 'https://crandb.r-pkg.org/{{{packageName}}}',
+      format: 'json',
+      transformTemplates: [
+        '{"releases": [{"version": Version, "releaseTimestamp": date}]}'
+      ],
+    },
+    */
+    cran: {
+      defaultRegistryUrlTemplate: 'https://crandb.r-pkg.org/{{{packageName}}}/all',
+      format: 'json',
+      transformTemplates: [
+        // '{"releases": $each(versions, function($v) { {"version": $v.Version, "releaseTimestamp": $v.date} })}',
+        '{"releases": $each(timeline, function($v, $k) { {"version": $k, "releaseTimestamp": $v} })}'
+        // '{"releases": [{"version": latest, "releaseTimestamp": timeline[latest]}]}'
+      ],
+    },
+    cran_archive: {
+      defaultRegistryUrlTemplate:
+        'https://cran.r-project.org/src/contrib/Archive/{{{packageName}}}/',
+      format: 'html',
+    },
+  },
 }

@@ -5,8 +5,8 @@ on:
     - cron: "0 10 * * *"
   push:
     paths:
-      - .github/workflows/renovate.yml
-      - renovate.json
+      - renovate.json5
+      - .github/workflows/update-versions.yml
     branches:
       - dev
   workflow_dispatch:
@@ -16,69 +16,20 @@ permissions:
   pull-requests: write
   issues: write
   statuses: write
+  vulnerability-alerts: read
 
 jobs:
   renovate:
     runs-on: ubuntu-latest
-    container:
-      image: renovate/renovate:latest
     steps:
+    
+      - uses: actions/checkout@v7
+
       - name: Run Renovate to open update PRs
-        run: renovate --platform=github ${{ github.repository }} --token=${{ secrets.GITHUB_TOKEN }}
+        uses: renovatebot/github-action@v48.0.2
         env:
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # LOG_LEVEL: debug
-
-  # Custom R script pins DESCRIPTION_* packages to latest CRAN releases.
-  pin-r-packages:
-    needs: renovate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up R
-        uses: r-lib/actions/setup-r@v2
-      - name: Run pin-cran-versions.R
-        run: Rscript .github/scripts/pin-cran-versions.R
-      - name: Commit and open PR if DESCRIPTION files changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          git fetch origin
-          git checkout ${{ env.TARGET_BRANCH }}
-          git pull origin ${{ env.TARGET_BRANCH }}
-
-          # Stash any uncommitted changes from R script
-          git stash
-
-          # Force-create r-pin-update from ${{ env.TARGET_BRANCH }} (clean starting point)
-          git checkout -B r-pin-update ${{ env.TARGET_BRANCH }}
-
-          # Restore stashed changes
-          git stash pop
-
-          git add DESCRIPTION_*
-
-          if git diff --cached --quiet; then
-            echo "No DESCRIPTION changes."
-          else
-            git commit -m "chore: pin R package versions to latest CRAN releases"
-            git push --force-with-lease origin r-pin-update
-
-            # Create PR if it doesn't exist, otherwise update it
-            if gh pr list --head r-pin-update --base ${{ env.TARGET_BRANCH }} --json number --jq '.[0].number' | grep -q '^[0-9]'; then
-              gh pr edit r-pin-update \
-                --title "Pin R package versions to latest CRAN releases" \
-                --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases."
-            else
-              gh pr create \
-                --title "Pin R package versions to latest CRAN releases" \
-                --body "Automated pin of R packages in DESCRIPTION_* files to latest CRAN releases." \
-                --head r-pin-update \
-                --label "r-package-updates" \
-                --base ${{ env.TARGET_BRANCH }}
-            fi
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TARGET_BRANCH: main
+          # RENOVATE_GITHUB_COM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RENOVATE_CONFIG_FILE: renovate.json5
+          LOG_LEVEL: debug
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
