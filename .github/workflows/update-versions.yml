@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run Renovate to open update PRs
-        uses: renovatebot/github-action@v48.0.2
+        uses: renovatebot/github-action@v48.0.4
         env:
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # RENOVATE_GITHUB_COM_TOKEN: ${{ secrets.GITHUB_TOKEN }}
